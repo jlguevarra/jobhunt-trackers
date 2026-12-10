@@ -164,8 +164,8 @@ footer{position:fixed;left:0;right:0;bottom:0;text-align:center;color:var(--mute
 
   <section id="appView" hidden>
     <div class="top">
-      <!-- Clickable Logo to go Home -->
-      <div class="logo" id="homeBtn" title="Go to Home (Show all jobs)"><i>J</i> Job Hunt Tracker</div>
+      <!-- Clickable Logo to go Home (Wishlist) -->
+      <div class="logo" id="homeBtn" title="Go to Wishlist"><i>J</i> Job Hunt Tracker</div>
       <div class="who"><span id="who"></span><button class="btn small" id="logout">Log out</button></div>
     </div>
     <div id="stats"></div>
@@ -215,7 +215,8 @@ const ICON_URL = "./icon.png";
 
 const $ = id => document.getElementById(id);
 const STATUSES = ["Wishlist","Applied","Interview","Offer","Rejected"];
-let jobs = [], filter = null, editId = null, userId = null, mode = "in", db = null, toastTimer;
+// DEFAULT FILTER IS NOW "Wishlist"
+let jobs = [], filter = "Wishlist", editId = null, userId = null, mode = "in", db = null, toastTimer;
 let isSigningUp = false; 
 
 // Pagination variables - 12 items per page (4 columns x 3 rows)
@@ -441,7 +442,8 @@ $("logout").onclick = () => {
 
 /* ---------- HOME BUTTON ---------- */
 $("homeBtn").onclick = () => {
-  filter = null;
+  // Set filter back to default Wishlist and clear search
+  filter = "Wishlist";
   $("search").value = "";
   currentPage = 1;
   render();
@@ -503,8 +505,9 @@ function render() {
     el("span", s, b);
     
     b.onclick = () => { 
+      // Clicking the currently active tab resets to Wishlist instead of showing all
       if (filter === s) {
-        filter = null; 
+        filter = "Wishlist"; 
       } else {
         filter = s; 
       }
@@ -518,9 +521,9 @@ function render() {
   const shown = jobs.filter(j => {
     const matchesSearch = (j.company + " " + j.role + " " + (j.contact || "")).toLowerCase().includes(q);
     
-    // STRICT FILTERING: Trim whitespace and compare exactly
+    // STRICT FILTERING: Only show jobs that match the exact current filter
     const jobStatus = (j.status || "").trim();
-    const matchesFilter = filter === null || jobStatus === filter;
+    const matchesFilter = jobStatus === filter;
     
     return matchesSearch && matchesFilter;
   });
@@ -535,7 +538,7 @@ function render() {
   // 4. Render Job List
   const list = $("list"); list.replaceChildren();
   if (!paginatedJobs.length) {
-    el("div", jobs.length ? "No jobs match your search or filter." : "No jobs yet. Click “+ Add job” to log your first application.", list, "empty");
+    el("div", `No jobs found in ${filter}.`, list, "empty");
   }
 
   paginatedJobs.forEach(j => {
@@ -631,7 +634,8 @@ if (SUPABASE_URL.includes("YOUR-PROJECT") || SUPABASE_KEY.includes("YOUR-")) {
     $("appView").hidden = !id;
     
     if (id === userId) return;
-    userId = id; jobs = []; filter = null; render();
+    // Reset filter to Wishlist on login
+    userId = id; jobs = []; filter = "Wishlist"; render();
     
     if (id) { 
       $("who").textContent = session.user.email; 
