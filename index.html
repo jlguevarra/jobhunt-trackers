@@ -14,7 +14,9 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0f1020;--card:#181a30;--ink:#ece
 }
 *{box-sizing:border-box}
 body{margin:0;height:100vh;overflow:hidden;background:radial-gradient(1000px 400px at 50% -150px,color-mix(in srgb,var(--accent) 15%,transparent),transparent),var(--bg);color:var(--ink);font:15px/1.5 Inter,"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;}
-.wrap{max-width:1200px;margin:0 auto;padding:24px 24px 10px;width:100%;flex:1;display:flex;flex-direction:column;min-height:0;}
+
+/* Leave 50px at bottom for the fixed footer */
+.wrap{max-width:1200px;margin:0 auto;padding:24px 24px 10px;width:100%;flex:1;display:flex;flex-direction:column;min-height:0;height:calc(100vh - 50px);}
 
 button,input,select,textarea{font:inherit;color:inherit}
 input,select,textarea{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);outline:none;transition:border-color 0.2s, box-shadow 0.2s;}
@@ -60,7 +62,7 @@ label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
 .bar input{flex:1;box-shadow:0 2px 8px rgba(0,0,0,0.02);}
 
 /* 4 Columns x Fill Remaining Height */
-#list{display:grid;grid-template-columns:repeat(4, 1fr);gap:16px; flex:1; overflow-y:auto; align-content:start; padding-bottom:10px; padding-right:4px;}
+#list{display:grid;grid-template-columns:repeat(4, 1fr);gap:16px; flex:1; overflow-y:auto; align-content:start; padding-bottom:10px; padding-right:4px; min-height:0;}
 /* Custom Scrollbar for the grid area */
 #list::-webkit-scrollbar{width:6px;}
 #list::-webkit-scrollbar-track{background:transparent;}
@@ -85,8 +87,8 @@ label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
 
 .empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted);font-size:16px;background:var(--card);border-radius:16px;border:2px dashed var(--line);}
 
-/* Pagination - Fixed at the bottom of the content area */
-#pagination{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:auto;padding-top:16px;flex-shrink:0;}
+/* Pagination - Locked at the bottom of the app view */
+#pagination{display:flex;justify-content:center;align-items:center;gap:8px;padding-top:16px;flex-shrink:0;}
 #pagination button{background:var(--card);border:1px solid var(--line);color:var(--ink);width:36px;height:36px;border-radius:8px;cursor:pointer;font-weight:600;display:grid;place-items:center;transition:all 0.2s;box-shadow:0 2px 5px rgba(0,0,0,0.02);}
 #pagination button:hover:not(:disabled){border-color:var(--accent); color:var(--accent);transform:translateY(-1px);}
 #pagination button.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 30%,transparent);}
@@ -98,7 +100,7 @@ dialog form{padding:32px;display:grid;gap:18px}
 dialog h2{margin:0;font-size:22px;}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .actions{display:flex;justify-content:flex-end;gap:12px;margin-top:16px;}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:14px 24px;border-radius:12px;font-weight:600;max-width:90vw;opacity:0;pointer-events:none;transition:all .3s cubic-bezier(0.68, -0.55, 0.265, 1.55);z-index:1100;box-shadow:0 10px 30px rgba(0,0,0,0.2);}
+#toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:14px 24px;border-radius:12px;font-weight:600;max-width:90vw;opacity:0;pointer-events:none;transition:all .3s cubic-bezier(0.68, -0.55, 0.265, 1.55);z-index:1100;box-shadow:0 10px 30px rgba(0,0,0,0.2);}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 #setup{background:#fff3cd;color:#5c4400;padding:16px 24px;border-radius:12px;margin-bottom:20px;font-weight:600;border:1px solid #ffe69c;}
 .pw{position:relative;display:block}
@@ -112,7 +114,7 @@ dialog h2{margin:0;font-size:22px;}
 .salary-wrap input{padding-left:32px}
 
 /* Permanent fixed footer credit */
-footer{position:fixed;left:0;right:0;bottom:0;text-align:center;color:var(--muted);font-size:13px;padding:10px 20px;background:var(--card);border-top:1px solid var(--line);z-index:900;backdrop-filter:blur(8px);font-weight:500;}
+footer{position:fixed;left:0;right:0;bottom:0;height:50px;text-align:center;color:var(--muted);font-size:13px;padding:14px 20px;background:var(--card);border-top:1px solid var(--line);z-index:900;backdrop-filter:blur(8px);font-weight:500;}
 
 [hidden]{display:none!important}
 
@@ -257,7 +259,7 @@ const STATUSES = ["Wishlist","Applied","Interview","Offer","Rejected"];
 let jobs = [], filter = "Wishlist", editId = null, userId = null, mode = "in", db = null, toastTimer;
 let isSigningUp = false; 
 
-// Pagination variables - We'll use 8 items per page to guarantee 2 rows fit comfortably
+// Pagination variables - 8 items per page ensures 2 rows fit on typical screens
 let currentPage = 1;
 const itemsPerPage = 8; 
 
