@@ -428,7 +428,12 @@ $("updatePwBtn").onclick = async () => {
   $("password").focus();
 };
 
-$("logout").onclick = () => db.auth.signOut();
+/* ---------- LOGOUT CONFIRMATION ---------- */
+$("logout").onclick = () => {
+  if (confirm("Are you sure you want to log out?")) {
+    db.auth.signOut();
+  }
+};
 
 /* ---------- data ---------- */
 async function load() {
@@ -500,6 +505,7 @@ function render() {
   const q = $("search").value.toLowerCase();
   const shown = jobs.filter(j => {
     const matchesSearch = (j.company + " " + j.role + " " + (j.contact || "")).toLowerCase().includes(q);
+    // STRICT FILTERING: If a filter is selected, ONLY show jobs with that exact status
     const matchesFilter = filter === null || j.status === filter;
     return matchesSearch && matchesFilter;
   });
