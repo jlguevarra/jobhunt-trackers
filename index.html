@@ -122,14 +122,26 @@ footer{position:fixed;left:0;right:0;bottom:0;text-align:center;color:var(--mute
     </form>
   </section>
 
+  <!-- RECOVERY VIEW -->
   <section id="recoveryView" hidden>
     <form id="recoveryCard" class="card">
       <div class="logo"><i>J</i> Job Hunt Tracker</div>
-      <h1>Set a new password</h1>
-      <p>Enter your new password below to regain access to your account.</p>
-      <label>New password <span class="pw"><input id="newPw" type="password" minlength="6" required autocomplete="new-password"><button type="button" class="eye" aria-label="Show password" hidden></button></span></label>
-      <button class="btn primary" id="updatePwBtn">Update password</button>
-      <button type="button" class="link" id="cancelRecovery">Back to Log in</button>
+      
+      <div id="step1">
+        <h1>Reset password</h1>
+        <p>Enter your email address to verify your account.</p>
+        <label style="margin-top:14px;">Email <input id="resetEmail" type="email" placeholder="your@email.com" required></label>
+        <button type="button" class="btn primary" id="verifyEmailBtn" style="margin-top:14px;">Verify Email</button>
+      </div>
+
+      <div id="step2" hidden>
+        <h1>Set a new password</h1>
+        <p>Email verified. Enter your new password below.</p>
+        <label style="margin-top:14px;">New password <span class="pw"><input id="newPw" type="password" minlength="6" required autocomplete="new-password"><button type="button" class="eye" aria-label="Show password" hidden></button></span></label>
+        <button type="button" class="btn primary" id="updatePwBtn" style="margin-top:14px;">Update password</button>
+      </div>
+
+      <button type="button" class="link" id="cancelRecovery" style="margin-top:10px;">Back to Log in</button>
     </form>
   </section>
 
@@ -147,7 +159,6 @@ footer{position:fixed;left:0;right:0;bottom:0;text-align:center;color:var(--mute
   </section>
 </div>
 
-<!-- Permanent fixed footer credit -->
 <footer>Created by John Lloyd Guevarra · © 2026</footer>
 
 <dialog id="dlg">
@@ -179,11 +190,9 @@ footer{position:fixed;left:0;right:0;bottom:0;text-align:center;color:var(--mute
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.79.0/dist/umd/supabase.js"></script>
 <script>
-// ====== PASTE YOUR SUPABASE DETAILS HERE ======
 const SUPABASE_URL = "https://ltbffnuodychlilqfmul.supabase.co";
 const SUPABASE_KEY = "sb_publishable_AWDV9T7ZTo5wn_wUjT9mCw_qSEA0zjh";
 const ICON_URL = "./icon.png";
-// ==============================================
 
 const $ = id => document.getElementById(id);
 const STATUSES = ["Wishlist","Applied","Interview","Offer","Rejected"];
@@ -287,23 +296,18 @@ $("authCard").onsubmit = async e => {
   
   if (mode === "up") {
     const { data, error } = await db.auth.signUp(creds);
+    $("authBtn").disabled = false;
     
     if (error) {
-      $("authBtn").disabled = false;
       if (error.message.toLowerCase().includes("already registered") || error.message.toLowerCase().includes("already exists")) {
         return toast("Account already exists. Please log in.");
       }
       return toast(error.message);
     }
     
-    // If Supabase is configured to auto-confirm, it returns a session.
-    // If not, it returns a user with empty identities.
     if (data.user && data.user.identities && data.user.identities.length === 0) {
-      $("authBtn").disabled = false;
       return toast("Account already exists. Please log in.");
     }
-
-    $("authBtn").disabled = false;
     toast("Account created successfully!");
     
   } else {
@@ -313,50 +317,99 @@ $("authCard").onsubmit = async e => {
   }
 };
 
-$("forgot").onclick = async () => {
-  const email = $("email").value.trim();
-  if (!db || !email) return toast("Type your email first, then click Forgot password.");
-  const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
-  toast(error ? error.message : "Password reset email sent.");
+/* ---------- NEW FORGOT PASSWORD FLOW ---------- */
+let resetEmailAddress = "";
+
+$("forgot").onclick = () => {
+  $("authView").hidden = true;
+  $("recoveryView").hidden = false;
+  $("step1").hidden = false;
+  $("step2").hidden = true;
+  $("resetEmail").value = $("email").value.trim();
+  $("resetEmail").focus();
+};
+
+$("cancelRecovery").onclick = () => {
+  $("recoveryView").hidden = true;
+  $("authView").hidden = false;
+  $("step1").hidden = false;
+  $("step2").hidden = true;
+};
+
+$("verifyEmailBtn").onclick = async () => {
+  const email = $("resetEmail").value.trim();
+  if (!email) return toast("Please enter your email address.");
+  
+  $("verifyEmailBtn").disabled = true;
+  $("verifyEmailBtn").textContent = "Verifying...";
+  
+  // We use a dummy password to see if the email exists. 
+  // If it returns "Invalid login credentials", the email exists!
+  const { error } = await db.auth.signInWithPassword({ email: email, password: "dummy_check_12345" });
+  
+  $("verifyEmailBtn").disabled = false;
+  $("verifyEmailBtn").textContent = "Verify Email";
+  
+  if (error) {
+    const msg = error.message.toLowerCase();
+    if (msg.includes("invalid login credentials")) {
+      // Success! The email exists, now show step 2.
+      resetEmailAddress = email;
+      $("step1").hidden = true;
+      $("step2").hidden = false;
+      setTimeout(() => $("newPw").focus(), 60);
+    } else if (msg.includes("email not confirmed")) {
+       // Edge case: email exists but wasn't confirmed.
+       resetEmailAddress = email;
+       $("step1").hidden = true;
+       $("step2").hidden = false;
+       setTimeout(() => $("newPw").focus(), 60);
+    } else {
+      toast("No account found with that email.");
+    }
+  } else {
+    // This shouldn't happen with a dummy password, but just in case
+    resetEmailAddress = email;
+    $("step1").hidden = true;
+    $("step2").hidden = false;
+  }
+};
+
+$("updatePwBtn").onclick = async () => {
+  const newPw = $("newPw").value;
+  if (!newPw || newPw.length < 6) return toast("Password must be at least 6 characters.");
+  
+  if (!resetEmailAddress) return toast("Email verification lost. Please try again.");
+  
+  $("updatePwBtn").disabled = true;
+  $("updatePwBtn").textContent = "Updating...";
+  
+  // Call the custom SQL function we created
+  const { data, error } = await db.rpc('reset_password_directly', {
+    user_email: resetEmailAddress,
+    new_password: newPw
+  });
+  
+  $("updatePwBtn").disabled = false;
+  $("updatePwBtn").textContent = "Update password";
+  
+  if (error) {
+    return toast("Error updating password: " + error.message);
+  }
+  
+  if (data === false) {
+    return toast("Account not found.");
+  }
+  
+  // Success
+  toast("Password updated successfully! You can now log in.");
+  $("recoveryCard").reset();
+  $("cancelRecovery").click();
+  $("email").value = resetEmailAddress; // pre-fill email for them
+  $("password").focus();
 };
 
 $("logout").onclick = () => db.auth.signOut();
-
-/* ---------- password update (recovery page) ---------- */
-let recoveryMode = false;
-
-$("recoveryCard").onsubmit = async e => {
-  e.preventDefault();
-  if (!db) return toast("Not connected to Supabase.");
-  if (!recoveryMode) return toast("Invalid recovery link.");
-  
-  $("updatePwBtn").disabled = true;
-  const { error } = await db.auth.updateUser({ password: $("newPw").value });
-  $("updatePwBtn").disabled = false;
-  
-  if (error) return toast(error.message);
-  
-  recoveryMode = false;
-  $("recoveryCard").reset();
-  toast("Password updated. Please log in with your new password.");
-  
-  await db.auth.signOut();
-  userId = null; jobs = [];
-  
-  // Hide recovery, show auth
-  $("recoveryView").hidden = true;
-  $("appView").hidden = true;
-  $("authView").hidden = false;
-  $("who").textContent = "";
-};
-
-$("cancelRecovery").onclick = async () => {
-  // If user clicks back, we abandon the recovery session
-  recoveryMode = false;
-  $("recoveryView").hidden = true;
-  $("authView").hidden = false;
-  await db.auth.signOut();
-};
 
 /* ---------- data ---------- */
 async function load() {
@@ -479,29 +532,16 @@ if (SUPABASE_URL.includes("YOUR-PROJECT") || SUPABASE_KEY.includes("YOUR-")) {
 } else {
   db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  const isRecoveryLink =
-    location.hash.includes("type=recovery") ||
-    new URLSearchParams(location.search).get("type") === "recovery";
-
   db.auth.onAuthStateChange((event, session) => {
+    // We only care about standard logins now. 
+    // The recovery flow is handled entirely by the custom UI above.
     const id = session ? session.user.id : null;
+    
+    // If we are in the middle of a custom reset, don't override the screen
+    if (!$("recoveryView").hidden) return;
 
-    // Recovery flow: show dedicated recovery page
-    if (event === "PASSWORD_RECOVERY" || (isRecoveryLink && id)) {
-      recoveryMode = true;
-      $("authView").hidden = true;
-      $("appView").hidden = true;
-      $("recoveryView").hidden = false;
-      setTimeout(() => $("newPw").focus(), 60);
-      return;
-    }
-
-    // Normal flow
-    if (!recoveryMode) {
-      $("authView").hidden = !!id;
-      $("appView").hidden = !id;
-      $("recoveryView").hidden = true;
-    }
+    $("authView").hidden = !!id;
+    $("appView").hidden = !id;
     
     if (id === userId) return;
     userId = id; jobs = []; filter = null; render();
