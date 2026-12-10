@@ -296,6 +296,7 @@ $("authCard").onsubmit = async e => {
   
   if (mode === "up") {
     const { data, error } = await db.auth.signUp(creds);
+    
     $("authBtn").disabled = false;
     
     if (error) {
@@ -308,7 +309,15 @@ $("authCard").onsubmit = async e => {
     if (data.user && data.user.identities && data.user.identities.length === 0) {
       return toast("Account already exists. Please log in.");
     }
-    toast("Account created successfully!");
+
+    // Prevent auto-login: immediately sign out if it auto-logged in
+    if (data.session) {
+      await db.auth.signOut();
+    }
+    
+    toast("Account created successfully! Please log in.");
+    $("authCard").reset();
+    setMode("in"); // Switch them to the login tab
     
   } else {
     const { error } = await db.auth.signInWithPassword(creds);
@@ -343,35 +352,25 @@ $("verifyEmailBtn").onclick = async () => {
   $("verifyEmailBtn").disabled = true;
   $("verifyEmailBtn").textContent = "Verifying...";
   
-  // We use a dummy password to see if the email exists. 
-  // If it returns "Invalid login credentials", the email exists!
-  const { error } = await db.auth.signInWithPassword({ email: email, password: "dummy_check_12345" });
+  // Query the database securely via the RPC we created
+  const { data: exists, error } = await db.rpc('check_email_exists', { user_email: email });
   
   $("verifyEmailBtn").disabled = false;
   $("verifyEmailBtn").textContent = "Verify Email";
   
   if (error) {
-    const msg = error.message.toLowerCase();
-    if (msg.includes("invalid login credentials")) {
-      // Success! The email exists, now show step 2.
-      resetEmailAddress = email;
-      $("step1").hidden = true;
-      $("step2").hidden = false;
-      setTimeout(() => $("newPw").focus(), 60);
-    } else if (msg.includes("email not confirmed")) {
-       // Edge case: email exists but wasn't confirmed.
-       resetEmailAddress = email;
-       $("step1").hidden = true;
-       $("step2").hidden = false;
-       setTimeout(() => $("newPw").focus(), 60);
-    } else {
-      toast("No account found with that email.");
-    }
-  } else {
-    // This shouldn't happen with a dummy password, but just in case
+    return toast("Verification error: " + error.message);
+  }
+  
+  if (exists === true) {
+    // Success! The email exists, now show step 2.
     resetEmailAddress = email;
     $("step1").hidden = true;
     $("step2").hidden = false;
+    setTimeout(() => $("newPw").focus(), 60);
+  } else {
+    // Email does not exist
+    toast("Email is not existing. Cannot create a new password.");
   }
 };
 
@@ -534,7 +533,6 @@ if (SUPABASE_URL.includes("YOUR-PROJECT") || SUPABASE_KEY.includes("YOUR-")) {
 
   db.auth.onAuthStateChange((event, session) => {
     // We only care about standard logins now. 
-    // The recovery flow is handled entirely by the custom UI above.
     const id = session ? session.user.id : null;
     
     // If we are in the middle of a custom reset, don't override the screen
