@@ -20,7 +20,7 @@ input,select,textarea{width:100%;padding:11px 13px;border:1px solid var(--line);
 input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
 textarea{min-height:84px;resize:vertical}
 label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--muted)}
-.btn{border:1px solid var(--line);background:var(--card);padding:9px 14px;border-radius:10px;cursor:pointer;font-weight:600}
+.btn{border:1px solid var(--line);background:var(--card);padding:9px 14px;border-radius:10px;cursor:pointer;font-weight:600;text-align:center}
 .btn:hover{border-color:var(--accent)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.primary:hover{filter:brightness(1.08)}
@@ -39,6 +39,13 @@ label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--muted)}
 .tabs button{border:0;background:none;padding:8px;border-radius:9px;cursor:pointer;font-weight:600;color:var(--muted)}
 .tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
 .link{background:none;border:0;color:var(--accent);cursor:pointer;padding:0;font-weight:600;justify-self:center;text-align:center;width:100%}
+
+/* recovery page */
+#recoveryView{display:grid;place-items:center;min-height:85vh}
+#recoveryCard{width:100%;max-width:400px;padding:28px;display:grid;gap:14px}
+#recoveryCard h1{margin:6px 0 0;font-size:24px}
+#recoveryCard p{margin:0;color:var(--muted)}
+
 /* app */
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0 18px;flex-wrap:wrap}
 .who{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
@@ -115,6 +122,17 @@ footer{position:fixed;left:0;right:0;bottom:0;text-align:center;color:var(--mute
     </form>
   </section>
 
+  <section id="recoveryView" hidden>
+    <form id="recoveryCard" class="card">
+      <div class="logo"><i>J</i> Job Hunt Tracker</div>
+      <h1>Set a new password</h1>
+      <p>Enter your new password below to regain access to your account.</p>
+      <label>New password <span class="pw"><input id="newPw" type="password" minlength="6" required autocomplete="new-password"><button type="button" class="eye" aria-label="Show password" hidden></button></span></label>
+      <button class="btn primary" id="updatePwBtn">Update password</button>
+      <button type="button" class="link" id="cancelRecovery">Back to Log in</button>
+    </form>
+  </section>
+
   <section id="appView" hidden>
     <div class="top">
       <div class="logo"><i>J</i> Job Hunt Tracker</div>
@@ -154,14 +172,6 @@ footer{position:fixed;left:0;right:0;bottom:0;text-align:center;color:var(--mute
       <button type="button" class="btn" id="cancel">Cancel</button>
       <button class="btn primary" id="save">Save</button>
     </div>
-  </form>
-</dialog>
-
-<dialog id="pwDlg">
-  <form id="pwForm">
-    <h2>Set a new password</h2>
-    <label>New password <span class="pw"><input id="newPw" type="password" minlength="6" required autocomplete="new-password"><button type="button" class="eye" aria-label="Show password" hidden></button></span></label>
-    <div class="actions"><button class="btn primary">Update password</button></div>
   </form>
 </dialog>
 
@@ -274,43 +284,78 @@ $("authCard").onsubmit = async e => {
   if (!db) return toast("Add your Supabase URL and key first.");
   $("authBtn").disabled = true;
   const creds = { email: $("email").value.trim(), password: $("password").value };
-  const { data, error } = mode === "up"
-    ? await db.auth.signUp({ ...creds, options: { emailRedirectTo: location.origin } })
-    : await db.auth.signInWithPassword(creds);
-  $("authBtn").disabled = false;
-  if (error) return toast(error.message);
-  if (mode === "up" && !data.session) toast("Check your email and click the confirmation link.");
+  
+  if (mode === "up") {
+    const { data, error } = await db.auth.signUp(creds);
+    
+    if (error) {
+      $("authBtn").disabled = false;
+      if (error.message.toLowerCase().includes("already registered") || error.message.toLowerCase().includes("already exists")) {
+        return toast("Account already exists. Please log in.");
+      }
+      return toast(error.message);
+    }
+    
+    // If Supabase is configured to auto-confirm, it returns a session.
+    // If not, it returns a user with empty identities.
+    if (data.user && data.user.identities && data.user.identities.length === 0) {
+      $("authBtn").disabled = false;
+      return toast("Account already exists. Please log in.");
+    }
+
+    $("authBtn").disabled = false;
+    toast("Account created successfully!");
+    
+  } else {
+    const { error } = await db.auth.signInWithPassword(creds);
+    $("authBtn").disabled = false;
+    if (error) return toast(error.message);
+  }
 };
+
 $("forgot").onclick = async () => {
   const email = $("email").value.trim();
   if (!db || !email) return toast("Type your email first, then click Forgot password.");
   const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
   toast(error ? error.message : "Password reset email sent.");
 };
+
 $("logout").onclick = () => db.auth.signOut();
 
-/* ---------- password update (recovery only) ---------- */
+/* ---------- password update (recovery page) ---------- */
 let recoveryMode = false;
 
-$("pwForm").onsubmit = async e => {
+$("recoveryCard").onsubmit = async e => {
   e.preventDefault();
   if (!db) return toast("Not connected to Supabase.");
-  if (!recoveryMode) return toast("Open the reset link from your email first.");
-  const btn = e.target.querySelector("button.primary");
-  btn.disabled = true;
+  if (!recoveryMode) return toast("Invalid recovery link.");
+  
+  $("updatePwBtn").disabled = true;
   const { error } = await db.auth.updateUser({ password: $("newPw").value });
-  btn.disabled = false;
+  $("updatePwBtn").disabled = false;
+  
   if (error) return toast(error.message);
+  
   recoveryMode = false;
-  $("pwDlg").close();
-  $("pwForm").reset();
+  $("recoveryCard").reset();
   toast("Password updated. Please log in with your new password.");
-  // End the temporary recovery session so the user logs in fresh
+  
   await db.auth.signOut();
-  userId = null; jobs = []; render();
-  $("authView").hidden = false;
+  userId = null; jobs = [];
+  
+  // Hide recovery, show auth
+  $("recoveryView").hidden = true;
   $("appView").hidden = true;
+  $("authView").hidden = false;
   $("who").textContent = "";
+};
+
+$("cancelRecovery").onclick = async () => {
+  // If user clicks back, we abandon the recovery session
+  recoveryMode = false;
+  $("recoveryView").hidden = true;
+  $("authView").hidden = false;
+  await db.auth.signOut();
 };
 
 /* ---------- data ---------- */
@@ -434,8 +479,6 @@ if (SUPABASE_URL.includes("YOUR-PROJECT") || SUPABASE_KEY.includes("YOUR-")) {
 } else {
   db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  // Detect a recovery link BEFORE Supabase processes the URL.
-  // Supabase puts "type=recovery" in the URL hash (or "code" + type in query for PKCE).
   const isRecoveryLink =
     location.hash.includes("type=recovery") ||
     new URLSearchParams(location.search).get("type") === "recovery";
@@ -443,25 +486,31 @@ if (SUPABASE_URL.includes("YOUR-PROJECT") || SUPABASE_KEY.includes("YOUR-")) {
   db.auth.onAuthStateChange((event, session) => {
     const id = session ? session.user.id : null;
 
-    // Recovery: show ONLY the password dialog, hide auth + app screens.
+    // Recovery flow: show dedicated recovery page
     if (event === "PASSWORD_RECOVERY" || (isRecoveryLink && id)) {
       recoveryMode = true;
       $("authView").hidden = true;
       $("appView").hidden = true;
-      // Do NOT run load() or populate the app while in recovery.
-      setTimeout(() => {
-        if (!$("pwDlg").open) $("pwDlg").showModal();
-        setTimeout(() => $("newPw").focus(), 60);
-      }, 0);
+      $("recoveryView").hidden = false;
+      setTimeout(() => $("newPw").focus(), 60);
       return;
     }
 
-    // Normal auth flow
-    $("authView").hidden = !!id;
-    $("appView").hidden = !id;
+    // Normal flow
+    if (!recoveryMode) {
+      $("authView").hidden = !!id;
+      $("appView").hidden = !id;
+      $("recoveryView").hidden = true;
+    }
+    
     if (id === userId) return;
     userId = id; jobs = []; filter = null; render();
-    if (id) { $("who").textContent = session.user.email; $("authCard").reset(); setTimeout(load, 0); }
+    
+    if (id) { 
+      $("who").textContent = session.user.email; 
+      $("authCard").reset(); 
+      setTimeout(load, 0); 
+    }
   });
 }
 render();
