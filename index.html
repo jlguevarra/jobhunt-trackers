@@ -13,8 +13,8 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0f1020;--card:#181a30;--ink:#ece
   html:not([data-theme="light"]):not([data-theme="dark"]){color-scheme:dark;--bg:#0f1020;--card:#181a30;--ink:#eceefb;--muted:#9a9eba;--line:#2a2d4a;--accent:#8383ff;--accent-ink:#0f1020;--shadow:0 6px 24px rgba(0,0,0,.35)}
 }
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(1200px 500px at 50% -200px,color-mix(in srgb,var(--accent) 22%,transparent),transparent),var(--bg);color:var(--ink);font:15px/1.6 Inter,"Segoe UI",system-ui,sans-serif;padding-bottom:80px;display:flex;flex-direction:column;}
-.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 40px;width:100%;flex:1;display:flex;flex-direction:column;}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 500px at 50% -200px,color-mix(in srgb,var(--accent) 22%,transparent),transparent),var(--bg);color:var(--ink);font:15px/1.6 Inter,"Segoe UI",system-ui,sans-serif;padding-bottom:60px;display:flex;flex-direction:column;}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 20px;width:100%;flex:1;display:flex;flex-direction:column;}
 button,input,select,textarea{font:inherit;color:inherit}
 input,select,textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--card);outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
@@ -44,7 +44,7 @@ label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--muted)}
 .tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
 .link{background:none;border:0;color:var(--accent);cursor:pointer;padding:0;font-weight:600;justify-self:center;text-align:center;width:100%}
 
-/* app */
+/* app layout */
 #appView{flex:1;display:flex;flex-direction:column;}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0 18px;flex-wrap:wrap}
 .who{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
@@ -70,8 +70,8 @@ label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--muted)}
 .job a{color:var(--accent);font-weight:600;font-size:13px}
 .empty{grid-column:1/-1;text-align:center;padding:48px 16px;color:var(--muted)}
 
-/* Pagination - Pushed to bottom via margin-top: auto */
-#pagination{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:auto;padding-top:20px;padding-bottom:20px;}
+/* Pagination - Fixed alignment at the bottom */
+#pagination{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:auto;padding-top:20px;min-height:60px;}
 #pagination button{background:var(--card);border:1px solid var(--line);color:var(--ink);width:38px;height:38px;border-radius:8px;cursor:pointer;font-weight:600;display:grid;place-items:center;transition:all 0.2s}
 #pagination button:hover:not(:disabled){border-color:var(--accent); color:var(--accent);}
 #pagination button.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -174,6 +174,8 @@ footer{position:fixed;left:0;right:0;bottom:0;text-align:center;color:var(--mute
       <button class="btn primary" id="addBtn">+ Add job</button>
     </div>
     <div id="list"></div>
+    
+    <!-- Pagination Wrapper -->
     <div id="pagination"></div>
   </section>
 </div>
@@ -215,7 +217,7 @@ const ICON_URL = "./icon.png";
 
 const $ = id => document.getElementById(id);
 const STATUSES = ["Wishlist","Applied","Interview","Offer","Rejected"];
-// DEFAULT FILTER IS NOW "Wishlist"
+// DEFAULT FILTER IS "Wishlist"
 let jobs = [], filter = "Wishlist", editId = null, userId = null, mode = "in", db = null, toastTimer;
 let isSigningUp = false; 
 
@@ -442,7 +444,6 @@ $("logout").onclick = () => {
 
 /* ---------- HOME BUTTON ---------- */
 $("homeBtn").onclick = () => {
-  // Set filter back to default Wishlist and clear search
   filter = "Wishlist";
   $("search").value = "";
   currentPage = 1;
@@ -489,13 +490,12 @@ form.onsubmit = async e => {
   if (ok) $("dlg").close();
 };
 $("search").oninput = () => {
-  currentPage = 1; // Reset to page 1 on search
+  currentPage = 1; 
   render();
 };
 
 /* ---------- screen ---------- */
 function render() {
-  // 1. Render Stats
   const stats = $("stats"); stats.replaceChildren();
   STATUSES.forEach(s => {
     const b = el("button", "", stats, "card stat");
@@ -505,7 +505,6 @@ function render() {
     el("span", s, b);
     
     b.onclick = () => { 
-      // Clicking the currently active tab resets to Wishlist instead of showing all
       if (filter === s) {
         filter = "Wishlist"; 
       } else {
@@ -516,26 +515,20 @@ function render() {
     };
   });
 
-  // 2. Filter Jobs
   const q = $("search").value.toLowerCase();
   const shown = jobs.filter(j => {
     const matchesSearch = (j.company + " " + j.role + " " + (j.contact || "")).toLowerCase().includes(q);
-    
-    // STRICT FILTERING: Only show jobs that match the exact current filter
     const jobStatus = (j.status || "").trim();
     const matchesFilter = jobStatus === filter;
-    
     return matchesSearch && matchesFilter;
   });
 
-  // 3. Pagination Logic
   const totalPages = Math.ceil(shown.length / itemsPerPage) || 1;
   if (currentPage > totalPages) currentPage = totalPages;
   
   const startIndex = (currentPage - 1) * itemsPerPage;
   const paginatedJobs = shown.slice(startIndex, startIndex + itemsPerPage);
 
-  // 4. Render Job List
   const list = $("list"); list.replaceChildren();
   if (!paginatedJobs.length) {
     el("div", `No jobs found in ${filter}.`, list, "empty");
@@ -568,7 +561,7 @@ function render() {
     };
   });
 
-  // 5. Render Pagination Controls
+  // Render Pagination Controls
   const pag = $("pagination"); pag.replaceChildren();
   if (totalPages > 1) {
     const prevBtn = el("button", "‹", pag);
@@ -634,7 +627,6 @@ if (SUPABASE_URL.includes("YOUR-PROJECT") || SUPABASE_KEY.includes("YOUR-")) {
     $("appView").hidden = !id;
     
     if (id === userId) return;
-    // Reset filter to Wishlist on login
     userId = id; jobs = []; filter = "Wishlist"; render();
     
     if (id) { 
