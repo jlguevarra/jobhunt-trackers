@@ -14,106 +14,115 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0f1020;--card:#181a30;--ink:#ece
 }
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(1200px 500px at 50% -200px,color-mix(in srgb,var(--accent) 22%,transparent),transparent),var(--bg);color:var(--ink);font:15px/1.6 Inter,"Segoe UI",system-ui,sans-serif;padding-bottom:60px;display:flex;flex-direction:column;}
-.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 20px;width:100%;flex:1;display:flex;flex-direction:column;}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 20px;width:100%;flex:1;display:flex;flex-direction:column;}
 button,input,select,textarea{font:inherit;color:inherit}
-input,select,textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--card);outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
-textarea{min-height:84px;resize:vertical}
-label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--muted)}
-.btn{border:1px solid var(--line);background:var(--card);padding:9px 14px;border-radius:10px;cursor:pointer;font-weight:600;text-align:center}
-.btn:hover{border-color:var(--accent)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.btn.primary:hover{filter:brightness(1.08)}
-.btn.small{padding:5px 10px;font-size:13px}
-.btn:disabled{opacity:.6;cursor:wait}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+input,select,textarea{width:100%;padding:12px 15px;border:1px solid var(--line);border-radius:10px;background:var(--card);outline:none;transition:border-color 0.2s, box-shadow 0.2s;}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+textarea{min-height:90px;resize:vertical}
+label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.btn{border:1px solid var(--line);background:var(--card);padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:600;text-align:center;transition:all 0.2s;}
+.btn:hover{border-color:var(--accent);color:var(--accent);}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 25%,transparent);}
+.btn.primary:hover{filter:brightness(1.05);color:var(--accent-ink);transform:translateY(-1px);}
+.btn.small{padding:6px 12px;font-size:13px;border-radius:8px;}
+.btn:disabled{opacity:.6;cursor:wait;transform:none;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);transition:transform 0.2s, box-shadow 0.2s;}
 
 /* Clickable Logo */
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;cursor:pointer;transition:opacity 0.2s;}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px;cursor:pointer;transition:opacity 0.2s;user-select:none;}
 .logo:hover{opacity:0.8;}
 .logo i img{width:100%;height:100%;object-fit:cover;border-radius:10px}
-.logo i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#b06bff);display:grid;place-items:center;color:#fff;font-style:normal}
+.logo i{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#b06bff);display:grid;place-items:center;color:#fff;font-style:normal;box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 30%,transparent);}
 
 /* auth & recovery views */
 #authView, #recoveryView{display:flex;flex-direction:column;justify-content:center;flex:1;}
-#authCard, #recoveryCard{width:100%;max-width:400px;padding:28px;display:grid;gap:14px;margin:auto;}
-#authCard h1, #recoveryCard h1{margin:6px 0 0;font-size:24px}
-#authCard p, #recoveryCard p{margin:0;color:var(--muted)}
-.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);padding:4px;border-radius:12px}
-.tabs button{border:0;background:none;padding:8px;border-radius:9px;cursor:pointer;font-weight:600;color:var(--muted)}
-.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
-.link{background:none;border:0;color:var(--accent);cursor:pointer;padding:0;font-weight:600;justify-self:center;text-align:center;width:100%}
+#authCard, #recoveryCard{width:100%;max-width:420px;padding:32px;display:grid;gap:16px;margin:auto;}
+#authCard h1, #recoveryCard h1{margin:8px 0 0;font-size:26px;letter-spacing:-0.5px;}
+#authCard p, #recoveryCard p{margin:0;color:var(--muted);font-size:14px;}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);padding:5px;border-radius:12px;margin-bottom:8px;}
+.tabs button{border:0;background:none;padding:10px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--muted);transition:all 0.2s;}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:var(--shadow);}
+.link{background:none;border:0;color:var(--accent);cursor:pointer;padding:0;font-weight:600;justify-self:center;text-align:center;width:100%;font-size:14px;margin-top:8px;}
+.link:hover{text-decoration:underline;}
 
 /* app layout */
 #appView{flex:1;display:flex;flex-direction:column;}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0 18px;flex-wrap:wrap}
-.who{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
-#stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
-.stat{padding:14px;text-align:left;cursor:pointer;border-top:4px solid var(--c);transition:transform .15s}
-.stat:hover{transform:translateY(-2px)}
-.stat[aria-pressed=true]{outline:2px solid var(--c); background: color-mix(in srgb, var(--c) 5%, var(--card));}
-.stat b{display:block;font-size:26px;line-height:1.1}
-.stat span{font-size:13px;color:var(--muted)}
-.bar{display:flex;gap:10px;margin-bottom:16px}
-.bar input{flex:1}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px 0 24px;flex-wrap:wrap}
+.who{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;font-weight:500;}
+#stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+.stat{padding:16px;text-align:left;cursor:pointer;border-top:4px solid var(--c);border-radius:12px;position:relative;overflow:hidden;background:var(--card);box-shadow:var(--shadow);transition:all 0.2s;}
+.stat:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(0,0,0,0.08);}
+.stat[aria-pressed=true]{outline:2px solid var(--c); background: color-mix(in srgb, var(--c) 8%, var(--card));}
+.stat b{display:block;font-size:28px;line-height:1.1;margin-bottom:4px;color:var(--ink);}
+.stat span{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;}
+.bar{display:flex;gap:12px;margin-bottom:24px}
+.bar input{flex:1;box-shadow:0 2px 8px rgba(0,0,0,0.02);}
 
 /* 4 Columns x 3 Rows Grid */
-#list{display:grid;grid-template-columns:repeat(4, 1fr);gap:14px; margin-bottom: 20px;}
-.job{padding:16px;display:grid;gap:8px;align-content:start;border-left:5px solid var(--c)}
-.job h3{margin:0;font-size:16px;word-break:break-word;}
-.job .co{color:var(--muted);font-weight:600;word-break:break-word;}
-.job .meta{font-size:13px;color:var(--muted)}
-.job .next{font-weight:700;font-size:14px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);padding:6px 10px;border-radius:8px}
-.job .notes{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
-.job select{width:auto;padding:5px 8px;font-weight:700;color:var(--c);border-radius:999px}
-.job .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.job a{color:var(--accent);font-weight:600;font-size:13px}
-.empty{grid-column:1/-1;text-align:center;padding:48px 16px;color:var(--muted)}
+#list{display:grid;grid-template-columns:repeat(4, 1fr);gap:16px; margin-bottom: 24px;}
+.job{padding:18px;display:grid;gap:10px;align-content:start;border-left:5px solid var(--c);border-radius:12px;position:relative;}
+.job:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,0,0,0.08);}
+.job h3{margin:0;font-size:16px;word-break:break-word;line-height:1.3;}
+.job .co{color:var(--muted);font-weight:600;font-size:14px;word-break:break-word;}
+.job .meta{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;}
+.job .next{font-weight:600;font-size:13px;color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);padding:8px 12px;border-radius:8px;margin-top:4px;}
+.job .notes{font-size:13px;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:10px;border-radius:8px;}
+.job select{width:auto;padding:6px 10px;font-weight:700;font-size:13px;color:var(--c);background:color-mix(in srgb,var(--c) 10%, transparent);border:1px solid color-mix(in srgb,var(--c) 30%, transparent);border-radius:999px;cursor:pointer;}
+.job .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;border-top:1px solid var(--line);padding-top:12px;}
+.job a{color:var(--accent);font-weight:600;font-size:13px;text-decoration:none;}
+.job a:hover{text-decoration:underline;}
+.empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted);font-size:16px;background:var(--card);border-radius:16px;border:1px dashed var(--line);}
 
 /* Pagination - Fixed alignment at the bottom */
 #pagination{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:auto;padding-top:20px;min-height:60px;}
-#pagination button{background:var(--card);border:1px solid var(--line);color:var(--ink);width:38px;height:38px;border-radius:8px;cursor:pointer;font-weight:600;display:grid;place-items:center;transition:all 0.2s}
-#pagination button:hover:not(:disabled){border-color:var(--accent); color:var(--accent);}
-#pagination button.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-#pagination button:disabled{opacity:0.4;cursor:not-allowed}
+#pagination button{background:var(--card);border:1px solid var(--line);color:var(--ink);width:40px;height:40px;border-radius:10px;cursor:pointer;font-weight:600;display:grid;place-items:center;transition:all 0.2s;box-shadow:0 2px 5px rgba(0,0,0,0.02);}
+#pagination button:hover:not(:disabled){border-color:var(--accent); color:var(--accent);transform:translateY(-1px);}
+#pagination button.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 30%,transparent);}
+#pagination button:disabled{opacity:0.4;cursor:not-allowed;box-shadow:none;}
 
-dialog{border:1px solid var(--line);border-radius:18px;padding:0;background:var(--card);color:var(--ink);width:min(480px,94vw);box-shadow:var(--shadow)}
-dialog::backdrop{background:rgba(10,10,30,.5)}
-dialog form{padding:22px;display:grid;gap:12px}
-dialog h2{margin:0}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.actions{display:flex;justify-content:flex-end;gap:8px}
-#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:1100}
-#toast.show{opacity:1}
-#setup{background:#fff3cd;color:#5c4400;padding:12px 16px;border-radius:12px;margin-bottom:12px;font-weight:600}
+dialog{border:1px solid var(--line);border-radius:20px;padding:0;background:var(--card);color:var(--ink);width:min(500px,94vw);box-shadow:0 20px 40px rgba(0,0,0,0.2);}
+dialog::backdrop{background:rgba(10,10,30,.6);backdrop-filter:blur(4px);}
+dialog form{padding:28px;display:grid;gap:16px}
+dialog h2{margin:0 0 8px 0;font-size:22px;}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.actions{display:flex;justify-content:flex-end;gap:12px;margin-top:12px;}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:600;max-width:90vw;opacity:0;pointer-events:none;transition:all .3s cubic-bezier(0.68, -0.55, 0.265, 1.55);z-index:1100;box-shadow:0 10px 30px rgba(0,0,0,0.2);}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#setup{background:#fff3cd;color:#5c4400;padding:14px 20px;border-radius:12px;margin-bottom:16px;font-weight:600;border:1px solid #ffe69c;}
 .pw{position:relative;display:block}
-.pw input{padding-right:46px}
-.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;color:var(--muted);padding:6px;display:grid;border-radius:8px}
-.eye:hover{color:var(--ink)}
-.eye svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pw input{padding-right:48px}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;color:var(--muted);padding:8px;display:grid;border-radius:8px;transition:color 0.2s;}
+.eye:hover{color:var(--ink);background:var(--bg);}
+.eye svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 /* Salary input with peso prefix */
 .salary-wrap{position:relative;display:block}
-.salary-wrap .peso{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:600;pointer-events:none}
-.salary-wrap input{padding-left:28px}
+.salary-wrap .peso{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:700;pointer-events:none}
+.salary-wrap input{padding-left:32px}
 
 /* Permanent fixed footer credit */
-footer{position:fixed;left:0;right:0;bottom:0;text-align:center;color:var(--muted);font-size:13px;padding:10px 16px;background:var(--card);border-top:1px solid var(--line);z-index:900;backdrop-filter:blur(6px)}
+footer{position:fixed;left:0;right:0;bottom:0;text-align:center;color:var(--muted);font-size:13px;padding:12px 20px;background:var(--card);border-top:1px solid var(--line);z-index:900;backdrop-filter:blur(8px);font-weight:500;}
 
 [hidden]{display:none!important}
 
-/* Responsive adjustments for the grid */
+/* Responsive adjustments */
 @media(max-width:1000px){ #list{grid-template-columns:repeat(3, 1fr);} }
-@media(max-width:800px){ #list{grid-template-columns:repeat(2, 1fr);} }
+@media(max-width:800px){ 
+  #list{grid-template-columns:repeat(2, 1fr);} 
+  #stats{grid-template-columns:repeat(3,1fr)}
+}
 @media(max-width:700px){
   #stats{grid-template-columns:repeat(2,1fr)}
   .two{grid-template-columns:1fr}
 }
-@media(max-width:500px){ #list{grid-template-columns:1fr;} }
+@media(max-width:500px){ 
+  #list{grid-template-columns:1fr;} 
+  #stats{grid-template-columns:1fr;}
+}
 
 /* Theme toggle button */
-#themeToggle{position:fixed;top:14px;right:14px;z-index:1000;width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;box-shadow:var(--shadow);transition:transform .15s,border-color .15s}
-#themeToggle:hover{transform:scale(1.08);border-color:var(--accent)}
-#themeToggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#themeToggle{position:fixed;top:16px;right:20px;z-index:1000;width:42px;height:42px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;box-shadow:var(--shadow);transition:all .2s;}
+#themeToggle:hover{transform:scale(1.1);border-color:var(--accent);color:var(--accent);}
+#themeToggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 </style>
 </head>
 <body>
@@ -134,7 +143,7 @@ footer{position:fixed;left:0;right:0;bottom:0;text-align:center;color:var(--mute
       </div>
       <label>Email <input id="email" type="email" autocomplete="email" required></label>
       <label>Password <span class="pw"><input id="password" type="password" minlength="6" autocomplete="current-password" required><button type="button" class="eye" aria-label="Show password" hidden></button></span></label>
-      <button class="btn primary" id="authBtn">Log in</button>
+      <button class="btn primary" id="authBtn" style="margin-top:8px;">Log in</button>
       <button type="button" class="link" id="forgot">Forgot password?</button>
     </form>
   </section>
@@ -147,18 +156,18 @@ footer{position:fixed;left:0;right:0;bottom:0;text-align:center;color:var(--mute
       <div id="step1">
         <h1>Reset password</h1>
         <p>Enter your email address to verify your account.</p>
-        <label style="margin-top:14px;">Email <input id="resetEmail" type="email" placeholder="your@email.com" required></label>
-        <button type="button" class="btn primary" id="verifyEmailBtn" style="margin-top:14px;">Verify Email</button>
+        <label style="margin-top:16px;">Email <input id="resetEmail" type="email" placeholder="your@email.com" required></label>
+        <button type="button" class="btn primary" id="verifyEmailBtn" style="margin-top:16px; width:100%;">Verify Email</button>
       </div>
 
       <div id="step2" hidden>
         <h1>Set a new password</h1>
         <p>Email verified. Enter your new password below.</p>
-        <label style="margin-top:14px;">New password <span class="pw"><input id="newPw" type="password" minlength="6" required autocomplete="new-password"><button type="button" class="eye" aria-label="Show password" hidden></button></span></label>
-        <button type="button" class="btn primary" id="updatePwBtn" style="margin-top:14px;">Update password</button>
+        <label style="margin-top:16px;">New password <span class="pw"><input id="newPw" type="password" minlength="6" required autocomplete="new-password"><button type="button" class="eye" aria-label="Show password" hidden></button></span></label>
+        <button type="button" class="btn primary" id="updatePwBtn" style="margin-top:16px; width:100%;">Update password</button>
       </div>
 
-      <button type="button" class="link" id="cancelRecovery" style="margin-top:10px;">Back to Log in</button>
+      <button type="button" class="link" id="cancelRecovery" style="margin-top:12px;">Back to Log in</button>
     </form>
   </section>
 
@@ -170,7 +179,7 @@ footer{position:fixed;left:0;right:0;bottom:0;text-align:center;color:var(--mute
     </div>
     <div id="stats"></div>
     <div class="bar">
-      <input id="search" type="search" placeholder="Search company, job title or contact">
+      <input id="search" type="search" placeholder="Search company, job title or contact...">
       <button class="btn primary" id="addBtn">+ Add job</button>
     </div>
     <div id="list"></div>
@@ -186,8 +195,8 @@ footer{position:fixed;left:0;right:0;bottom:0;text-align:center;color:var(--mute
   <form id="jobForm">
     <h2 id="dlgTitle">Add job</h2>
     <div class="two">
-      <label>Company <input name="company" required></label>
-      <label>Job title <input name="role" required></label>
+      <label>Company <input name="company" required placeholder="e.g. Acme Corp"></label>
+      <label>Job title <input name="role" required placeholder="e.g. Frontend Developer"></label>
     </div>
     <div class="two">
       <label>Status <select name="status"></select></label>
@@ -199,7 +208,7 @@ footer{position:fixed;left:0;right:0;bottom:0;text-align:center;color:var(--mute
     </div>
     <label>Next step <input name="next_step" placeholder="e.g. Technical interview on Dec 15"></label>
     <label>Job post link <input name="link" type="url" placeholder="https://"></label>
-    <label>Notes <textarea name="notes" placeholder="Anything else you want to remember"></textarea></label>
+    <label>Notes <textarea name="notes" placeholder="Anything else you want to remember..."></textarea></label>
     <div class="actions">
       <button type="button" class="btn" id="cancel">Cancel</button>
       <button class="btn primary" id="save">Save</button>
@@ -504,12 +513,9 @@ function render() {
     el("b", jobs.filter(j => j.status === s).length, b);
     el("span", s, b);
     
+    // FIXED TAB LOGIC: No longer resets to Home on second click
     b.onclick = () => { 
-      if (filter === s) {
-        filter = "Wishlist"; 
-      } else {
-        filter = s; 
-      }
+      filter = s; 
       currentPage = 1;
       render(); 
     };
