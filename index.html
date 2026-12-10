@@ -13,10 +13,10 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0f1020;--card:#181a30;--ink:#ece
   html:not([data-theme="light"]):not([data-theme="dark"]){color-scheme:dark;--bg:#0f1020;--card:#181a30;--ink:#eceefb;--muted:#9a9eba;--line:#2a2d4a;--accent:#8383ff;--accent-ink:#0f1020;--shadow:0 4px 16px rgba(0,0,0,.2)}
 }
 *{box-sizing:border-box}
-body{margin:0;height:100vh;overflow:hidden;background:radial-gradient(1000px 400px at 50% -150px,color-mix(in srgb,var(--accent) 15%,transparent),transparent),var(--bg);color:var(--ink);font:15px/1.5 Inter,"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;}
+body{margin:0;min-height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(1000px 400px at 50% -150px,color-mix(in srgb,var(--accent) 15%,transparent),transparent),var(--bg);color:var(--ink);font:15px/1.5 Inter,"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;}
 
 /* Leave 50px at bottom for the fixed footer */
-.wrap{max-width:1200px;margin:0 auto;padding:24px 24px 10px;width:100%;flex:1;display:flex;flex-direction:column;min-height:0;height:calc(100vh - 50px);}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 24px 10px;width:100%;flex:0 1 auto;display:flex;flex-direction:column;min-height:0;height:calc(100dvh - 50px);box-sizing:border-box;}
 
 button,input,select,textarea{font:inherit;color:inherit}
 input,select,textarea{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);outline:none;transition:border-color 0.2s, box-shadow 0.2s;}
@@ -49,7 +49,7 @@ label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
 .link:hover{text-decoration:underline;}
 
 /* app layout */
-#appView{flex:1;display:flex;flex-direction:column;min-height:0;}
+#appView{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;overflow:hidden;}
 .top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:0 0 20px;flex-wrap:wrap;flex-shrink:0;}
 .who{display:flex;align-items:center;gap:16px;color:var(--muted);font-size:14px;font-weight:500;}
 #stats{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:20px;flex-shrink:0;}
@@ -62,7 +62,7 @@ label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
 .bar input{flex:1;box-shadow:0 2px 8px rgba(0,0,0,0.02);}
 
 /* 4 Columns x Fill Remaining Height */
-#list{display:grid;grid-template-columns:repeat(4, 1fr);gap:16px; flex:1; overflow-y:auto; align-content:start; padding-bottom:10px; padding-right:4px; min-height:0;}
+#list{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:16px;flex:1 1 auto;overflow-y:auto;align-content:start;padding:0 4px 12px 0;min-height:0;}
 /* Custom Scrollbar for the grid area */
 #list::-webkit-scrollbar{width:6px;}
 #list::-webkit-scrollbar-track{background:transparent;}
@@ -88,7 +88,8 @@ label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
 .empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted);font-size:16px;background:var(--card);border-radius:16px;border:2px dashed var(--line);}
 
 /* Pagination - Locked at the bottom of the app view */
-#pagination{display:flex;justify-content:center;align-items:center;gap:8px;padding-top:16px;flex-shrink:0;}
+#pagination{display:flex;justify-content:center;align-items:center;gap:8px;padding:12px 0 14px;flex:0 0 auto;min-height:54px;flex-wrap:wrap;background:var(--bg);z-index:2;}
+#pagination .page-info{font-size:12px;color:var(--muted);padding:0 8px;white-space:nowrap;}
 #pagination button{background:var(--card);border:1px solid var(--line);color:var(--ink);width:36px;height:36px;border-radius:8px;cursor:pointer;font-weight:600;display:grid;place-items:center;transition:all 0.2s;box-shadow:0 2px 5px rgba(0,0,0,0.02);}
 #pagination button:hover:not(:disabled){border-color:var(--accent); color:var(--accent);transform:translateY(-1px);}
 #pagination button.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 30%,transparent);}
@@ -120,11 +121,11 @@ footer{position:fixed;left:0;right:0;bottom:0;height:50px;text-align:center;colo
 
 /* Responsive adjustments */
 @media(max-width:1024px){ 
-  #list{grid-template-columns:repeat(3, 1fr);} 
+  #list{grid-template-columns:repeat(3, minmax(0, 1fr));} 
   #stats{grid-template-columns:repeat(5,1fr)}
 }
 @media(max-width:850px){ 
-  #list{grid-template-columns:repeat(2, 1fr);} 
+  #list{grid-template-columns:repeat(2, minmax(0, 1fr));} 
   #stats{grid-template-columns:repeat(3,1fr)}
 }
 @media(max-width:700px){
@@ -135,10 +136,37 @@ footer{position:fixed;left:0;right:0;bottom:0;height:50px;text-align:center;colo
   .bar .btn.primary{width:100%;}
 }
 @media(max-width:600px){ 
-  #list{grid-template-columns:1fr;} 
-  #stats{grid-template-columns:repeat(2,1fr)}
+  #list{grid-template-columns:minmax(0,1fr);}
+  #stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   #authCard, #recoveryCard{padding:24px;}
   dialog form{padding:24px;}
+}
+
+/* Small screens: use normal document scrolling so no job or control is trapped off-screen. */
+@media(max-width:700px){
+  body{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto;}
+  .wrap{height:auto;max-height:none;min-height:calc(100dvh - 50px);padding:18px 14px 76px;}
+  #appView{flex:0 0 auto;overflow:visible;min-height:0;}
+  #stats{gap:10px;margin-bottom:14px;}
+  .stat{padding:12px;}
+  .stat b{font-size:26px;}
+  #list{flex:none;overflow:visible;min-height:0;padding-right:0;}
+  .job{height:auto;min-width:0;}
+  .job .row{align-items:stretch;}
+  .job select{max-width:100%;}
+  .job .actions-right{margin-left:auto;}
+  #pagination{position:relative;padding:16px 0 24px;margin-bottom:10px;}
+  footer{position:fixed;}
+}
+@media(max-width:380px){
+  .who{font-size:12px;gap:8px;}
+  .who span{overflow-wrap:anywhere;min-width:0;}
+  .stat{padding:10px;}
+  .stat b{font-size:23px;}
+  .job{padding:14px;}
+  #pagination{gap:5px;}
+  #pagination button{width:32px;height:34px;}
+  #pagination .page-info{width:100%;text-align:center;order:2;}
 }
 
 /* Theme toggle button */
@@ -603,23 +631,42 @@ function render() {
     };
   });
 
-  // Render Pagination Controls
+  // Render pagination in a dedicated row that remains visible below the job list.
   const pag = $("pagination"); pag.replaceChildren();
-  if (totalPages > 1) {
-    const prevBtn = el("button", "‹", pag);
-    prevBtn.disabled = currentPage === 1;
-    prevBtn.onclick = () => { currentPage--; render(); };
+  const prevBtn = el("button", "‹", pag);
+  prevBtn.type = "button";
+  prevBtn.setAttribute("aria-label", "Previous page");
+  prevBtn.disabled = currentPage === 1 || shown.length === 0;
+  prevBtn.onclick = () => { if (currentPage > 1) { currentPage--; render(); } };
 
-    for (let i = 1; i <= totalPages; i++) {
-      const pageBtn = el("button", i, pag);
-      if (i === currentPage) pageBtn.classList.add("active");
-      pageBtn.onclick = () => { currentPage = i; render(); };
-    }
-
-    const nextBtn = el("button", "›", pag);
-    nextBtn.disabled = currentPage === totalPages;
-    nextBtn.onclick = () => { currentPage++; render(); };
+  // Keep page controls compact on phones while showing every page on larger screens.
+  let pageNumbers = [];
+  if (totalPages <= 5) {
+    pageNumbers = Array.from({length: totalPages}, (_, i) => i + 1);
+  } else {
+    const first = Math.max(1, Math.min(currentPage - 1, totalPages - 4));
+    pageNumbers = Array.from({length: 5}, (_, i) => first + i);
   }
+  pageNumbers.forEach(i => {
+    const pageBtn = el("button", i, pag);
+    pageBtn.type = "button";
+    pageBtn.setAttribute("aria-label", `Page ${i}`);
+    if (i === currentPage) {
+      pageBtn.classList.add("active");
+      pageBtn.setAttribute("aria-current", "page");
+    }
+    pageBtn.onclick = () => { currentPage = i; render(); };
+  });
+
+  const nextBtn = el("button", "›", pag);
+  nextBtn.type = "button";
+  nextBtn.setAttribute("aria-label", "Next page");
+  nextBtn.disabled = currentPage === totalPages || shown.length === 0;
+  nextBtn.onclick = () => { if (currentPage < totalPages) { currentPage++; render(); } };
+
+  const rangeStart = shown.length ? startIndex + 1 : 0;
+  const rangeEnd = Math.min(startIndex + itemsPerPage, shown.length);
+  el("span", `Page ${currentPage} of ${totalPages} · Showing ${rangeStart}-${rangeEnd} of ${shown.length}`, pag, "page-info");
 }
 
 /* ---------- show / hide password (only when text is typed) ---------- */
